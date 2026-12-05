@@ -153,8 +153,10 @@ app, then builds, signs, notarizes and staples the DMG, and writes a `.sha256` n
 VERSION=1.0.0 packaging/release.sh
 ```
 
-Set `SIGN_IDENTITY` and `NOTARY_PROFILE` (a `xcrun notarytool store-credentials` profile) to use
-your own certificate.
+The bundle id, signing identities and notary profile aren't in the repository. Copy
+[`packaging/signing.env.example`](packaging/signing.env.example) to `packaging/signing.env` (git
+ignores it) and fill in your own; the release and screenshot scripts read it. Without it,
+`./build-app.sh` makes an ad-hoc signed build with a placeholder bundle id.
 
 ### Sandboxed / Mac App Store build
 

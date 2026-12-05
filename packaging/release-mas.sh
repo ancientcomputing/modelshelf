@@ -7,8 +7,8 @@
 # productbuild and signed with the installer certificate. Upload the .pkg with Transporter or
 # `xcrun altool`/App Store Connect. App Review replaces notarization for this path.
 #
-# One-time setup in the Apple Developer portal (team TEAMID):
-#   1. Identifiers: an App ID for com.example.modelshelf.
+# One-time setup in the Apple Developer portal:
+#   1. Identifiers: an App ID for your BUNDLE_ID (packaging/signing.env).
 #   2. Profiles: a "Mac App Store Connect" distribution profile for it, downloaded into
 #      ~/Library/Developer/Xcode/UserData/Provisioning Profiles (or pass PROVISIONING_PROFILE).
 #   3. App Store Connect: a macOS app record with that bundle id.
@@ -16,16 +16,20 @@
 # Env:
 #   VERSION                  CFBundleShortVersionString (default 1.0.2)
 #   BUILD_NUMBER             CFBundleVersion; must increase with every upload (default: commit count)
-#   APP_SIGN_IDENTITY        default: Apple Distribution: ThisBrainAI LLC (TEAMID)
-#   INSTALLER_SIGN_IDENTITY  default: 3rd Party Mac Developer Installer: ThisBrainAI LLC (TEAMID)
+#   APP_SIGN_IDENTITY        default: MAS_APP_IDENTITY
+#   INSTALLER_SIGN_IDENTITY  default: MAS_INSTALLER_IDENTITY
 #   PROVISIONING_PROFILE     default: found by bundle id in Xcode's profile folder
+# BUNDLE_ID and the identities come from packaging/signing.env (copy packaging/signing.env.example).
 set -euo pipefail
 cd "${0:A:h}/.."
+[[ -f packaging/signing.env ]] && source packaging/signing.env
 
-BUNDLE_ID="com.example.modelshelf"
 export VERSION="${VERSION:-1.0.2}"
-APP_SIGN_IDENTITY="${APP_SIGN_IDENTITY:-Apple Distribution: ThisBrainAI LLC (TEAMID)}"
-INSTALLER_SIGN_IDENTITY="${INSTALLER_SIGN_IDENTITY:-3rd Party Mac Developer Installer: ThisBrainAI LLC (TEAMID)}"
+APP_SIGN_IDENTITY="${APP_SIGN_IDENTITY:-${MAS_APP_IDENTITY:-}}"
+INSTALLER_SIGN_IDENTITY="${INSTALLER_SIGN_IDENTITY:-${MAS_INSTALLER_IDENTITY:-}}"
+for v in BUNDLE_ID APP_SIGN_IDENTITY INSTALLER_SIGN_IDENTITY; do
+  [[ -n "${(P)v:-}" ]] || { echo "error: $v is not set; fill in packaging/signing.env (see signing.env.example)" >&2; exit 1; }
+done
 PROFILES_DIR="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 OUT="build/release-mas"
 PKG="$OUT/ModelShelf-$VERSION.pkg"

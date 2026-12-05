@@ -6,17 +6,22 @@
 #
 # Env:
 #   VERSION         release version (default 1.0.0)
-#   SIGN_IDENTITY   Developer ID Application identity (default: ThisBrainAI LLC)
+#   SIGN_IDENTITY   Developer ID Application identity (default: DEVELOPER_ID_IDENTITY)
 #   NOTARY_PROFILE  notarytool keychain profile, created with
-#                   `xcrun notarytool store-credentials <name> ...` (default: notary-profile)
+#                   `xcrun notarytool store-credentials <name> ...`
+# Defaults come from packaging/signing.env (copy packaging/signing.env.example).
 #   NOTARIZE        set to 0 to stop after signing (default 1)
 set -euo pipefail
 cd "${0:A:h}/.."
+[[ -f packaging/signing.env ]] && source packaging/signing.env
 
 export VERSION="${VERSION:-1.0.0}"
-export SIGN_IDENTITY="${SIGN_IDENTITY:-Developer ID Application: ThisBrainAI LLC (TEAMID)}"
-NOTARY_PROFILE="${NOTARY_PROFILE:-notary-profile}"
+export SIGN_IDENTITY="${SIGN_IDENTITY:-${DEVELOPER_ID_IDENTITY:-}}"
+NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 NOTARIZE="${NOTARIZE:-1}"
+
+[[ -n "$SIGN_IDENTITY" ]] || { echo "error: set DEVELOPER_ID_IDENTITY in packaging/signing.env (see signing.env.example)" >&2; exit 1; }
+[[ "$NOTARIZE" == 0 || -n "$NOTARY_PROFILE" ]] || { echo "error: set NOTARY_PROFILE in packaging/signing.env" >&2; exit 1; }
 
 APP="build/ModelShelf.app"
 OUT="build/release"

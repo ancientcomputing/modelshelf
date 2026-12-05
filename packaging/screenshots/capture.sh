@@ -11,15 +11,16 @@
 #
 # Needs: Screen Recording permission for the app running this script (macOS asks on first use), and
 # Model Shelf not running. The review shots run the sandboxed build, which must be signed with the same
-# identity as any sandboxed Model Shelf you've run before (default: ThisBrainAI's Developer ID), or
-# macOS asks whether the new build may use the old one's data.
+# identity as any sandboxed Model Shelf you've run before (default: DEVELOPER_ID_IDENTITY from
+# packaging/signing.env, else ad hoc), or macOS asks whether the new build may use the old one's data.
 set -euo pipefail
 cd "${0:A:h}/../.."
+[[ -f packaging/signing.env ]] && source packaging/signing.env
 
 WHICH="${1:-all}"
 OUT="$PWD/build/screenshots"
 DEMO="$PWD/build/demo"
-IDENTITY="${SIGN_IDENTITY:-Developer ID Application: ThisBrainAI LLC (TEAMID)}"
+IDENTITY="${SIGN_IDENTITY:-${DEVELOPER_ID_IDENTITY:--}}"
 HERE=packaging/screenshots
 
 if pgrep -x ModelShelf >/dev/null; then

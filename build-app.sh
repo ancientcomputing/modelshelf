@@ -14,8 +14,11 @@
 #                  Store requires. The app then asks for the cache and library folders on first run.
 #   PROVISIONING_PROFILE  a Mac App Store profile to embed (packaging/release-mas.sh sets this). Its
 #                  application and team identifiers are added to the entitlements.
+#   BUNDLE_ID      from packaging/signing.env (see signing.env.example); default com.example.modelshelf
 set -euo pipefail
 cd "${0:A:h}"
+[[ -f packaging/signing.env ]] && source packaging/signing.env
+BUNDLE_ID="${BUNDLE_ID:-com.example.modelshelf}"
 
 IDENTITY="${SIGN_IDENTITY:--}"
 VERSION="${VERSION:-1.0.0}"
@@ -69,7 +72,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <dict>
   <key>CFBundleName</key><string>Model Shelf</string>
   <key>CFBundleDisplayName</key><string>Model Shelf</string>
-  <key>CFBundleIdentifier</key><string>com.example.modelshelf</string>
+  <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleExecutable</key><string>ModelShelf</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIconName</key><string>AppIcon</string>
@@ -97,7 +100,7 @@ if [[ -n "${PROVISIONING_PROFILE:-}" ]]; then
   PROFILE_PLIST="$(security cms -D -i "$PROVISIONING_PROFILE")"
   APP_ID="$(plutil -extract 'Entitlements.com\.apple\.application-identifier' raw -o - - <<<"$PROFILE_PLIST")"
   TEAM_ID="$(plutil -extract 'Entitlements.com\.apple\.developer\.team-identifier' raw -o - - <<<"$PROFILE_PLIST")"
-  [[ "$APP_ID" == *.com.example.modelshelf ]] || { echo "error: profile is for $APP_ID, not com.example.modelshelf" >&2; exit 1; }
+  [[ "$APP_ID" == *".$BUNDLE_ID" ]] || { echo "error: profile is for $APP_ID, not $BUNDLE_ID" >&2; exit 1; }
   /usr/libexec/PlistBuddy -c "Add :com.apple.application-identifier string $APP_ID" build/ModelShelf.entitlements
   /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $TEAM_ID" build/ModelShelf.entitlements
 fi
